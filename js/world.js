@@ -192,35 +192,58 @@ function addTrees(scene, materials) {
 }
 
 function buildRoads(scene, m) {
-  const roadMat = m.asphalt;
-  const lineMat = new THREE.MeshStandardMaterial({ color: 0xe3dfd1, roughness: .84 });
-  const yellow = new THREE.MeshStandardMaterial({ color: 0xd2a83c, roughness: .78 });
-  const sidewalkMat = m.concrete;
   const roadXs = [-240, -180, -120, -60, 0, 60, 120, 180, 240];
   const roadZs = [-250, -190, -130, -70, -10, 50, 110, 170, 230];
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xe3dfd1, roughness: .84 });
+  const yellow = new THREE.MeshStandardMaterial({ color: 0xd2a83c, roughness: .78 });
   for (const x of roadXs) {
-    add(scene, new THREE.BoxGeometry(14, .14, 520), roadMat, x, .07, -10, false);
-    add(scene, new THREE.BoxGeometry(3.2, .2, 520), sidewalkMat, x - 8.6, .1, -10, false);
-    add(scene, new THREE.BoxGeometry(3.2, .2, 520), sidewalkMat, x + 8.6, .1, -10, false);
-    for (let z = -252; z < 230; z += 18) add(scene, new THREE.BoxGeometry(.16, .025, 7), lineMat, x - 3.4, .16, z, false);
+    add(scene, new THREE.BoxGeometry(14, .14, 520), m.asphalt, x, .07, -10, false);
+    add(scene, new THREE.BoxGeometry(3.2, .2, 520), m.concrete, x - 8.6, .1, -10, false);
+    add(scene, new THREE.BoxGeometry(3.2, .2, 520), m.concrete, x + 8.6, .1, -10, false);
   }
   for (const z of roadZs) {
-    add(scene, new THREE.BoxGeometry(520, .14, 14), roadMat, 0, .08, z, false);
-    add(scene, new THREE.BoxGeometry(520, .2, 3.2), sidewalkMat, 0, .1, z - 8.6, false);
-    add(scene, new THREE.BoxGeometry(520, .2, 3.2), sidewalkMat, 0, .1, z + 8.6, false);
-    for (let x = -252; x < 250; x += 18) add(scene, new THREE.BoxGeometry(7, .025, .16), lineMat, x, .16, z - 3.4, false);
-    add(scene, new THREE.BoxGeometry(520, .028, .16), yellow, 0, .16, z + 1.7, false);
+    add(scene, new THREE.BoxGeometry(520, .14, 14), m.asphalt, 0, .08, z, false);
+    add(scene, new THREE.BoxGeometry(520, .2, 3.2), m.concrete, 0, .1, z - 8.6, false);
+    add(scene, new THREE.BoxGeometry(520, .2, 3.2), m.concrete, 0, .1, z + 8.6, false);
   }
+
+  const verticalCount = roadXs.length * 27;
+  const verticalMarks = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .025, 7), lineMat, verticalCount);
+  const horizontalCount = roadZs.length * 28;
+  const horizontalMarks = new THREE.InstancedMesh(new THREE.BoxGeometry(7, .025, .16), lineMat, horizontalCount);
+  const yellowMarks = new THREE.InstancedMesh(new THREE.BoxGeometry(520, .028, .16), yellow, roadZs.length);
+  const dummy = new THREE.Object3D();
+  let index = 0;
   for (const x of roadXs) {
-    for (const z of roadZs) {
-      for (let i = -2; i <= 2; i++) {
-        add(scene, new THREE.BoxGeometry(.48, .035, 3.8), lineMat, x + i * 1.25, .18, z + 10, false);
-      }
+    for (let z = -252; z < 230; z += 18) {
+      dummy.position.set(x - 3.4, .16, z);
+      dummy.updateMatrix();
+      verticalMarks.setMatrixAt(index++, dummy.matrix);
     }
   }
+  index = 0;
+  for (const z of roadZs) {
+    for (let x = -252; x < 250; x += 18) {
+      dummy.position.set(x, .16, z - 3.4);
+      dummy.updateMatrix();
+      horizontalMarks.setMatrixAt(index++, dummy.matrix);
+    }
+  }
+  index = 0;
+  for (const z of roadZs) {
+    dummy.position.set(0, .16, z + 1.7);
+    dummy.updateMatrix();
+    yellowMarks.setMatrixAt(index++, dummy.matrix);
+  }
+  verticalMarks.instanceMatrix.needsUpdate = true;
+  horizontalMarks.instanceMatrix.needsUpdate = true;
+  yellowMarks.instanceMatrix.needsUpdate = true;
+  verticalMarks.frustumCulled = false;
+  horizontalMarks.frustumCulled = false;
+  yellowMarks.frustumCulled = false;
+  scene.add(verticalMarks, horizontalMarks, yellowMarks);
   return { roadXs, roadZs };
 }
-
 function buildBuildings(scene, m) {
   const random = seededRandom(30921);
   const facadeMaterials = [m.facade, m.brick];
@@ -350,7 +373,7 @@ export function createCityWorld(scene, materials) {
     ferry,
     containerShip,
     roads,
-    spawn: new THREE.Vector3(-22, 0, 125),
+    spawn: new THREE.Vector3(-5, 0, 220),
     collides(x, z, radius = .5) {
       if (Math.abs(x) > 335 || z < -360 || z > 240) return true;
       for (let i = 0; i < buildingBounds.length; i++) {

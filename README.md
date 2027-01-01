@@ -19,6 +19,7 @@ If Pages is not enabled yet:
 - Mouse: rotate third-person camera (click the canvas to lock pointer)
 - F: enter / exit a nearby parked vehicle
 - SPACE: brake in a vehicle
+- L: toggle headlights
 - ESC: release pointer lock
 
 ## Current prototype content

@@ -46,6 +46,7 @@ const ui = createUI();
 const keys = Object.create(null);
 const clock = new THREE.Clock();
 let started = false;
+let headlightsOn = false;
 let cameraYaw = 0;
 let cameraPitch = .18;
 let cameraDistance = 7.8;
@@ -68,7 +69,7 @@ function placeCar(x, z, rotation, options = {}) {
   return car;
 }
 
-placeCar(14, 111, 0, { police: true });
+placeCar(0, 222, 0, { police: true });
 placeCar(-44, 49, Math.PI / 2, { color: 0x596d73 });
 placeCar(103, 110, Math.PI / 2, { color: 0x7d574a });
 placeCar(-120, -70, 0, { color: 0x344c61 });
@@ -152,6 +153,13 @@ window.addEventListener('keydown', (event) => {
   keys[event.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
   if (event.code === 'KeyF' && started && !event.repeat) enterOrExitVehicle();
+  if (event.code === 'KeyL' && !event.repeat) {
+    headlightsOn = !headlightsOn;
+    for (const car of [...parkedCars, ...trafficCars]) {
+      for (const light of car.userData.headlights || []) light.intensity = headlightsOn ? 16 : 0;
+    }
+    ui.showMessage(headlightsOn ? 'Scheinwerfer eingeschaltet.' : 'Scheinwerfer ausgeschaltet.');
+  }
   if (event.code === 'Escape' && document.pointerLockElement === canvas) document.exitPointerLock();
 });
 window.addEventListener('keyup', (event) => { keys[event.code] = false; });
@@ -292,6 +300,13 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(fpsClock.getDelta(), .035);
   elapsed += delta;
+  for (const car of parkedCars) {
+    if (car.userData.sirenMats) {
+      const flash = Math.floor(elapsed * 7) % 2 === 0;
+      car.userData.sirenMats[0].emissiveIntensity = flash ? 3.4 : .25;
+      car.userData.sirenMats[1].emissiveIntensity = flash ? .25 : 3.4;
+    }
+  }
   if (started) {
     if (currentVehicle) updateVehicle(delta);
     else updateOnFoot(delta);

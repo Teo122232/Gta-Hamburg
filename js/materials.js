@@ -10,15 +10,49 @@ function seededRandom(seed) {
 
 function canvasTexture(draw, repeatX = 1, repeatY = 1) {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
-  draw(ctx, canvas);
+  ctx.scale(2, 2);
+  draw(ctx, { width: 512, height: 512 });
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function makeGrayscaleTexture(seed, repeatX = 1, repeatY = 1, contrast = 1) {
+  const random = seededRandom(seed);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.fillStyle = 'rgb(128,128,128)';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 16000; i++) {
+    const value = Math.max(0, Math.min(255, Math.floor(128 + (random() - .5) * 92 * contrast)));
+    const size = .6 + random() * 2.4;
+    ctx.fillStyle = 'rgb(' + value + ',' + value + ',' + value + ')';
+    ctx.fillRect(random() * 512, random() * 512, size, size);
+  }
+  for (let i = 0; i < 80; i++) {
+    const value = Math.floor(112 + random() * 30);
+    ctx.strokeStyle = 'rgb(' + value + ',' + value + ',' + value + ')';
+    ctx.lineWidth = .4 + random() * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(random() * 512, random() * 512);
+    ctx.lineTo(random() * 512, random() * 512);
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.colorSpace = THREE.NoColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
@@ -169,14 +203,24 @@ export function createMaterials() {
     }
   }, 3, 3);
 
+  const asphaltRoughness = makeGrayscaleTexture(711, 4, 4, .45);
+  const asphaltBump = makeGrayscaleTexture(712, 4, 4, 1.4);
+  const wallRoughness = makeGrayscaleTexture(813, 1, 1, .32);
+  const wallBump = makeGrayscaleTexture(814, 1, 1, .8);
+  const brickBump = makeGrayscaleTexture(815, 1, 1, 1.2);
+  const roofBump = makeGrayscaleTexture(816, 2, 2, .75);
+  const concreteBump = makeGrayscaleTexture(817, 3, 3, .9);
+  const waterRoughness = makeGrayscaleTexture(818, 3, 3, .7);
+  const waterBump = makeGrayscaleTexture(819, 3, 3, .35);
   return {
-    asphalt: new THREE.MeshStandardMaterial({ map: asphalt, roughness: .91, metalness: .04 }),
-    facade: new THREE.MeshStandardMaterial({ map: facade, roughness: .78, metalness: .04 }),
-    brick: new THREE.MeshStandardMaterial({ map: brick, roughness: .88, metalness: .02 }),
-    roof: new THREE.MeshStandardMaterial({ map: roof, roughness: .83, metalness: .02 }),
-    concrete: new THREE.MeshStandardMaterial({ map: concrete, roughness: .92, metalness: .02 }),
+    asphalt: new THREE.MeshStandardMaterial({ map: asphalt, roughnessMap: asphaltRoughness, bumpMap: asphaltBump, bumpScale: .055, roughness: .91, metalness: .025 }),
+    facade: new THREE.MeshStandardMaterial({ map: facade, roughnessMap: wallRoughness, bumpMap: wallBump, bumpScale: .035, roughness: .78, metalness: .035 }),
+    brick: new THREE.MeshStandardMaterial({ map: brick, roughnessMap: wallRoughness, bumpMap: brickBump, bumpScale: .065, roughness: .88, metalness: .02 }),
+    roof: new THREE.MeshStandardMaterial({ map: roof, roughnessMap: wallRoughness, bumpMap: roofBump, bumpScale: .045, roughness: .83, metalness: .02 }),
+    concrete: new THREE.MeshStandardMaterial({ map: concrete, roughnessMap: wallRoughness, bumpMap: concreteBump, bumpScale: .035, roughness: .92, metalness: .02 }),
     water: new THREE.MeshPhysicalMaterial({
-      map: water, color: 0x9bc7ca, roughness: .19, metalness: .22,
+      map: water, roughnessMap: waterRoughness, bumpMap: waterBump, bumpScale: .018,
+      color: 0x9bc7ca, roughness: .19, metalness: .22,
       clearcoat: 1, clearcoatRoughness: .08, transparent: true, opacity: .94
     }),
     glass: new THREE.MeshPhysicalMaterial({

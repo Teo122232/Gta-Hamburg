@@ -49,8 +49,9 @@ export function createCar(materials, options = {}) {
     for (const z of [-1.36, 1.36]) wheels.push(createWheel(group, x, z, materials));
   }
   if (police) {
-    const blueStripe = mesh(group, new THREE.BoxGeometry(1.94, .2, 2.65), materials.policeBlue, 0, .81, .02, false);
-    blueStripe.material.side = THREE.DoubleSide;
+    for (const side of [-1, 1]) {
+      mesh(group, new THREE.BoxGeometry(.035, .2, 2.75), materials.policeBlue, side * .985, .82, .02, false);
+    }
     mesh(group, new THREE.BoxGeometry(1.42, .12, .3), dark, 0, 1.82, -.1, false);
     const red = new THREE.MeshStandardMaterial({ color: 0xff2736, emissive: 0xd90013, emissiveIntensity: 2.4 });
     const blue = new THREE.MeshStandardMaterial({ color: 0x267dff, emissive: 0x065eff, emissiveIntensity: 2.4 });

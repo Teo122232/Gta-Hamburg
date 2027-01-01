@@ -52,9 +52,6 @@ let cameraPitch = .18;
 let cameraDistance = 7.8;
 let currentVehicle = null;
 let elapsed = 0;
-let fpsAccumulator = 0;
-let fpsFrames = 0;
-let fpsValue = 60;
 
 const parkedCars = [];
 const trafficCars = [];

@@ -1,0 +1,9 @@
+{
+  "name": "gta-hamburg-procedural",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/materials.js && node --check js/character.js && node --check js/vehicles.js && node --check js/world.js && node --check js/ui.js && node --check js/main.js"
+  }
+}

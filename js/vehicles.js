@@ -19,10 +19,8 @@ function createWheel(parent, x, z, materials) {
   rim.rotation.z = Math.PI / 2;
   const hub = mesh(pivot, new THREE.CylinderGeometry(.085, .085, .28, 16), materials.darkMetal, 0, 0, 0, false);
   hub.rotation.z = Math.PI / 2;
-  for (let i = 0; i < 8; i++) {
-    const spoke = mesh(pivot, new THREE.BoxGeometry(.035, .36, .035), materials.darkMetal, 0, 0, 0, false);
-    spoke.rotation.x = (Math.PI / 4) * i;
-  }
+  const rimRing = mesh(pivot, new THREE.TorusGeometry(.175, .025, 8, 24), materials.darkMetal, 0, 0, 0, false);
+  rimRing.rotation.y = Math.PI / 2;
   return pivot;
 }
 

@@ -247,6 +247,7 @@ export function createAppenFireStation(scene, materials, options = {}) {
   const doorRib = new THREE.MeshStandardMaterial({ color: 0x929895, roughness: .68, metalness: .22 });
   const doorGroups = [];
   const doorCollisionBounds = [];
+  const doorCollisionByBay = [];
   const doorState = bayCenters.map(() => false);
   for (let bayIndex = 0; bayIndex < bayCenters.length; bayIndex++) {
     const x = bayCenters[bayIndex];
@@ -274,7 +275,9 @@ export function createAppenFireStation(scene, materials, options = {}) {
     }
     root.add(door);
     doorGroups.push(door);
-    doorCollisionBounds.push(worldCollision(position, x - 4.12, x + 4.12, 9.95, 10.50));
+    const doorCollision = worldCollision(position, x - 4.12, x + 4.12, 9.95, 10.50);
+    doorCollisionByBay.push(doorCollision);
+    doorCollisionBounds.push(doorCollision);
   }
 
   const signTexture = makeStationSign();
@@ -365,11 +368,11 @@ export function createAppenFireStation(scene, materials, options = {}) {
     const index = nearby.index;
     doorState[index] = !doorState[index];
     doorGroups[index].visible = !doorState[index];
-    const collisionIndex = doorCollisionBounds.indexOf(doorCollisionBounds[index]);
+    const collisionIndex = doorCollisionBounds.indexOf(doorCollisionByBay[index]);
     if (doorState[index]) {
       if (collisionIndex !== -1) doorCollisionBounds.splice(collisionIndex, 1);
     } else if (collisionIndex === -1) {
-      doorCollisionBounds.push(worldCollision(position, bayCenters[index] - 4.12, bayCenters[index] + 4.12, 9.95, 10.50));
+      doorCollisionBounds.push(doorCollisionByBay[index]);
     }
     return { index, open: doorState[index] };
   }

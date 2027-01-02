@@ -243,11 +243,14 @@ export function createAppenFireStation(scene, materials, options = {}) {
   }
 
   const bayCenters = [-20.4, -10.15, .1, 10.35, 20.6];
-  for (const x of bayCenters) {
+  const doorPanel = new THREE.MeshStandardMaterial({ color: 0xbfc2bf, roughness: .72, metalness: .16 });
+  const doorRib = new THREE.MeshStandardMaterial({ color: 0x929895, roughness: .68, metalness: .22 });
+  const doorGroups = [];
+  const doorCollisionBounds = [];
+  const doorState = bayCenters.map(() => false);
+  for (let bayIndex = 0; bayIndex < bayCenters.length; bayIndex++) {
+    const x = bayCenters[bayIndex];
     box(root, 8.55, .2, .5, frame, x, 4.66, 10.05, false);
-    for (let panel = 0; panel < 4; panel++) {
-      box(root, 8.35, .075, .12, concrete, x, 4.12 + panel * .12, 10.18, false);
-    }
     for (const side of [-1, 1]) {
       box(root, .12, 4.55, .15, frame, x + side * 4.33, 2.25, 10.15, false);
       box(root, .08, 4.4, .08, silverMaterial(), x + side * 4.33, 2.22, 10.25, false);
@@ -255,6 +258,23 @@ export function createAppenFireStation(scene, materials, options = {}) {
     const strip = new THREE.Mesh(new THREE.BoxGeometry(.85, .09, .04), yellowLampMaterial());
     strip.position.set(x, 4.88, 10.42);
     root.add(strip);
+
+    // Closed sectional door: pale grey horizontal panels and two rows of dark inspection windows.
+    const door = new THREE.Group();
+    door.position.set(x, 2.35, 10.22);
+    box(door, 8.12, 4.22, .15, doorPanel, 0, 0, 0, false);
+    for (let ribY = -1.72; ribY <= 1.74; ribY += .42) {
+      box(door, 8.0, .035, .035, doorRib, 0, ribY, .095, false);
+    }
+    for (const windowY of [.72, 1.48]) {
+      for (const windowX of [-2.72, -.91, .91, 2.72]) {
+        box(door, 1.32, .39, .07, frame, windowX, windowY, .12, false);
+        box(door, 1.12, .23, .075, glass, windowX, windowY, .16, false);
+      }
+    }
+    root.add(door);
+    doorGroups.push(door);
+    doorCollisionBounds.push(worldCollision(position, x - 4.12, x + 4.12, 9.95, 10.50));
   }
 
   const signTexture = makeStationSign();
@@ -324,9 +344,42 @@ export function createAppenFireStation(scene, materials, options = {}) {
     }
   });
   scene.add(root);
+  function nearestDoor(worldPosition, maxDistance = 8.5) {
+    let bestIndex = -1;
+    let bestDistance = maxDistance;
+    const localX = worldPosition.x - position.x;
+    const localZ = worldPosition.z - position.z;
+    for (let i = 0; i < bayCenters.length; i++) {
+      const distance = Math.hypot(localX - bayCenters[i], localZ - 10.22);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = i;
+      }
+    }
+    return bestIndex < 0 ? null : { index: bestIndex, distance: bestDistance, open: doorState[bestIndex] };
+  }
+
+  function toggleNearestDoor(worldPosition) {
+    const nearby = nearestDoor(worldPosition);
+    if (!nearby) return null;
+    const index = nearby.index;
+    doorState[index] = !doorState[index];
+    doorGroups[index].visible = !doorState[index];
+    const collisionIndex = doorCollisionBounds.indexOf(doorCollisionBounds[index]);
+    if (doorState[index]) {
+      if (collisionIndex !== -1) doorCollisionBounds.splice(collisionIndex, 1);
+    } else if (collisionIndex === -1) {
+      doorCollisionBounds.push(worldCollision(position, bayCenters[index] - 4.12, bayCenters[index] + 4.12, 9.95, 10.50));
+    }
+    return { index, open: doorState[index] };
+  }
+
   return {
     root,
     collisionBounds: collisions,
+    doorCollisionBounds,
+    nearestDoor,
+    toggleNearestDoor,
     position: position.clone(),
     geoReference: { latitude: 53.663271, longitude: 9.732739, address: 'Almtweg 21, 25482 Appen' },
     previewAnchor: true

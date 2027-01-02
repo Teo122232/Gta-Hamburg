@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { seededRandom } from './materials.js';
 import { createFerry, createContainerShip } from './vehicles.js';
+import { createAppenFireStation } from './firestation-appen.js';
 
 function add(scene, geometry, material, x, y, z, cast = true) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -316,6 +317,8 @@ export function createCityWorld(scene, materials) {
 
   const roads = buildRoads(scene, materials);
   const buildingBounds = buildBuildings(scene, materials);
+  const fireStation = createAppenFireStation(scene, materials);
+  buildingBounds.push(...fireStation.collisionBounds);
 
   const waterGeo = new THREE.PlaneGeometry(720, 220, 100, 40);
   waterGeo.rotateX(-Math.PI / 2);
@@ -369,6 +372,7 @@ export function createCityWorld(scene, materials) {
 
   return {
     buildingBounds,
+    fireStation,
     waterMeshes: [elbe, alster],
     ferry,
     containerShip,
@@ -378,6 +382,10 @@ export function createCityWorld(scene, materials) {
       if (Math.abs(x) > 335 || z < -360 || z > 240) return true;
       for (let i = 0; i < buildingBounds.length; i++) {
         const b = buildingBounds[i];
+        if (x + radius > b.minX && x - radius < b.maxX && z + radius > b.minZ && z - radius < b.maxZ) return true;
+      }
+      for (let i = 0; i < fireStation.doorCollisionBounds.length; i++) {
+        const b = fireStation.doorCollisionBounds[i];
         if (x + radius > b.minX && x - radius < b.maxX && z + radius > b.minZ && z - radius < b.maxZ) return true;
       }
       return false;

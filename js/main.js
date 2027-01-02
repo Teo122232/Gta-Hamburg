@@ -150,6 +150,11 @@ window.addEventListener('keydown', (event) => {
   keys[event.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
   if (event.code === 'KeyF' && started && !event.repeat) enterOrExitVehicle();
+  if (event.code === 'KeyE' && started && !event.repeat && !currentVehicle) {
+    const result = world.fireStation.toggleNearestDoor(player.position);
+    if (result) ui.showMessage(result.open ? 'Hallentor geöffnet.' : 'Hallentor geschlossen.');
+    else ui.showMessage('Gehe näher an ein Hallentor heran.');
+  }
   if (event.code === 'KeyL' && !event.repeat) {
     headlightsOn = !headlightsOn;
     for (const car of [...parkedCars, ...trafficCars]) {
@@ -283,6 +288,11 @@ function updateCamera(delta) {
 function updatePrompt() {
   if (currentVehicle) {
     ui.setPrompt('F  ·  Aussteigen');
+    return;
+  }
+  const stationDoor = world.fireStation.nearestDoor(player.position);
+  if (stationDoor) {
+    ui.setPrompt('E  ·  Hallentor ' + (stationDoor.open ? 'schließen' : 'öffnen'));
     return;
   }
   const vehicle = nearestVehicle();

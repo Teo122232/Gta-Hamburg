@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { seededRandom } from './materials.js';
 import { createFerry, createContainerShip } from './vehicles.js';
+import { createAppenFireStation } from './firestation-appen.js';
 
 function add(scene, geometry, material, x, y, z, cast = true) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -316,6 +317,8 @@ export function createCityWorld(scene, materials) {
 
   const roads = buildRoads(scene, materials);
   const buildingBounds = buildBuildings(scene, materials);
+  const fireStation = createAppenFireStation(scene, materials);
+  buildingBounds.push(...fireStation.collisionBounds);
 
   const waterGeo = new THREE.PlaneGeometry(720, 220, 100, 40);
   waterGeo.rotateX(-Math.PI / 2);
@@ -369,6 +372,7 @@ export function createCityWorld(scene, materials) {
 
   return {
     buildingBounds,
+    fireStation,
     waterMeshes: [elbe, alster],
     ferry,
     containerShip,

@@ -44,3 +44,14 @@ The renderer caps device pixel ratio at 1.65, uses shadow maps, and uses Instanc
 ## Attribution
 
 Three.js is used under the MIT License. No external image, model or texture assets are bundled.
+
+## Freiwillige Feuerwehr Appen (preview branch)
+
+The `feature/firewehr-appen` branch adds a custom procedural Three.js model of the Freiwillige Feuerwehr Appen:
+- five open vehicle bays, red structural piers, raised sectional door panels, grey facade and the exact station lettering;
+- a paved forecourt, lighting, a small entrance wing and accessible hall interior;
+- generated red response vehicles based on the official fleet list (HLF 20, LF 20/16, LF 10, GW-N and MTW);
+- collision volumes for the hall walls, piers and parked vehicles.
+
+**Geographic limitation:** the station's real address and reference coordinates are stored in the model metadata (Almtweg 21, 25482 Appen; 53.663271, 9.732739). The current Hamburg prototype has no shared geographic projection: its existing landmarks and street grid are manually positioned. Therefore the in-game position in this preview branch is a temporary test anchor at the northwest edge of the current map, not a verified real-world placement. Do not treat the preview anchor as geographically accurate. A proper placement requires georeferencing the wider map first.
+

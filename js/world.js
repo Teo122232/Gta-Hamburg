@@ -384,6 +384,10 @@ export function createCityWorld(scene, materials) {
         const b = buildingBounds[i];
         if (x + radius > b.minX && x - radius < b.maxX && z + radius > b.minZ && z - radius < b.maxZ) return true;
       }
+      for (let i = 0; i < fireStation.doorCollisionBounds.length; i++) {
+        const b = fireStation.doorCollisionBounds[i];
+        if (x + radius > b.minX && x - radius < b.maxX && z + radius > b.minZ && z - radius < b.maxZ) return true;
+      }
       return false;
     },
     updateWater(time) {

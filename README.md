@@ -48,7 +48,7 @@ Three.js is used under the MIT License. No external image, model or texture asse
 ## Freiwillige Feuerwehr Appen (preview branch)
 
 The `feature/firewehr-appen` branch adds a custom procedural Three.js model of the Freiwillige Feuerwehr Appen:
-- five open vehicle bays, red structural piers, raised sectional door panels, grey facade and the exact station lettering;
+- five individually modelled grey sectional doors with two rows of dark inspection windows, red structural piers, grey facade and the exact station lettering;
 - a paved forecourt, lighting, a small entrance wing and accessible hall interior;
 - generated red response vehicles based on the official fleet list (HLF 20, LF 20/16, LF 10, GW-N and MTW);
 - collision volumes for the hall walls, piers and parked vehicles.

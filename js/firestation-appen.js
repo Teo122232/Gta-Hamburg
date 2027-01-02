@@ -306,6 +306,7 @@ export function createAppenFireStation(scene, materials, options = {}) {
     addCollision(item.x - 1.85, item.x + 1.85, -.3 - halfLength, -.3 + halfLength);
   }
 
+  addCollision(-26.1, -25.35, -10.7, 10.6);
   addCollision(-40.0, -39.1, -10.7, 10.6);
   addCollision(25.35, 26.1, -10.7, 10.6);
   addCollision(-39.8, 26.1, -10.8, -9.55);
